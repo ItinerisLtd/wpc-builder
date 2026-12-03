@@ -141,7 +141,7 @@ Each sub-field's leaf value is coerced by its `CONTROL_TYPE`:
 `dropdown-pages` → `(int)`; `color` → the `Color` alpha regex, only when
 the value is truthy; `text`/`tel`/`radio`/`radio-image` →
 `sanitize_text_field()`; `url`/`link` → `esc_url_raw()`; `email` →
-`filter_var(..., FILTER_SANITIZE_EMAIL)`; `checkbox` → `(bool)`; `select`
+`filter_var(..., FILTER_SANITIZE_EMAIL)`; `checkbox`/`wpc-builder-toggle` → `(bool)`; `select`
 → `sanitize_text_field()` for a single select, or an array of sanitized
 strings for a `setMultiple()` select; `textarea` →
 `html_entity_decode(wp_kses_post(...))`. A sub-field type this list
@@ -197,7 +197,8 @@ heavyweight WordPress dependencies are gated the same way, one level
 further down: `wp_enqueue_editor()` from `Fields\Editor::afterRegister()`
 and `wp_enqueue_media()` from `Fields\Image::afterRegister()` /
 `Fields\Repeater::afterRegister()` (the latter only when a sub-field is an
-Image).
+Image). `Fields\Repeater::afterRegister()` likewise enqueues the Link and
+Toggle control assets when a sub-field uses them.
 
 Repeater **sub-fields** do not contribute to that list: `repeater.js`
 renders them, not their own control classes.

@@ -163,7 +163,7 @@
   width: 100%;
 }
 
-.wpc-builder-repeater__field input[type="checkbox"],
+.wpc-builder-repeater__field input[type="checkbox"]:not(.wpc-builder-toggle__input),
 .wpc-builder-repeater__field input[type="radio"] {
   width: auto;
   flex: 0 0 auto;

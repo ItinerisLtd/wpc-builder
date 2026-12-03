@@ -6,6 +6,7 @@ use Brain\Monkey\Functions;
 use Itineris\WpcBuilder\Config;
 use Itineris\WpcBuilder\Enums\SaveAs;
 use Itineris\WpcBuilder\Fields\Checkbox;
+use Itineris\WpcBuilder\Fields\CheckboxSwitch;
 use Itineris\WpcBuilder\Fields\Color;
 use Itineris\WpcBuilder\Fields\Dimensions;
 use Itineris\WpcBuilder\Fields\DropdownPages;
@@ -16,6 +17,7 @@ use Itineris\WpcBuilder\Fields\Repeater;
 use Itineris\WpcBuilder\Fields\Select;
 use Itineris\WpcBuilder\Fields\Text;
 use Itineris\WpcBuilder\Fields\Textarea;
+use Itineris\WpcBuilder\Fields\Toggle;
 use Itineris\WpcBuilder\Fields\Url;
 use Itineris\WpcBuilder\Support\RowLabel;
 use Itineris\WpcBuilder\Tests\Fixtures\Fields\EmailTypeFieldFixture;
@@ -167,6 +169,20 @@ it('coerces a checkbox sub-field to bool', function (): void {
     expect($sanitize([['enabled' => '1']]))->toBe([['enabled' => true]])
         ->and($sanitize([['enabled' => '0']]))->toBe([['enabled' => false]])
         ->and($sanitize([['enabled' => '']]))->toBe([['enabled' => false]]);
+});
+
+it('coerces a toggle sub-field to bool', function (): void {
+    $sanitize = Repeater::make('rows')
+        ->setFields([Toggle::make('isNewTab'), CheckboxSwitch::make('isFeatured')])
+        ->buildSettingArgs(new Config())['sanitize_callback'];
+
+    $truthy = ['isNewTab' => '1', 'isFeatured' => '1'];
+    $falsy = ['isNewTab' => '0', 'isFeatured' => 'false'];
+    $booleans = ['isNewTab' => true, 'isFeatured' => false];
+
+    expect($sanitize([$truthy]))->toBe([['isNewTab' => true, 'isFeatured' => true]])
+        ->and($sanitize([$falsy]))->toBe([['isNewTab' => false, 'isFeatured' => false]])
+        ->and($sanitize([$booleans]))->toBe([$booleans]);
 });
 
 it('coerces a dropdown-pages sub-field to int', function (): void {
@@ -426,6 +442,17 @@ it('does not hook Controls\Link asset registration when no sub-field is a Link f
     \Brain\Monkey\Actions\expectAdded('customize_controls_enqueue_scripts')->never();
 
     $field = Repeater::make('rows')->setFields([Text::make('title')]);
+
+    expect(fn (): mixed => (new ReflectionMethod($field, 'afterRegister'))->invoke($field))
+        ->not->toThrow(Throwable::class);
+});
+
+it('hooks Controls\Toggle asset registration when a sub-field is a Toggle field', function (): void {
+    \Brain\Monkey\Actions\expectAdded('customize_controls_enqueue_scripts')
+        ->once()
+        ->with(Mockery::type(Closure::class));
+
+    $field = Repeater::make('rows')->setFields([Toggle::make('isNewTab')]);
 
     expect(fn (): mixed => (new ReflectionMethod($field, 'afterRegister'))->invoke($field))
         ->not->toThrow(Throwable::class);
