@@ -143,6 +143,22 @@ describe('createSubfieldInput: scalar types', () => {
     expect(element.dataset.field).toBe('agree')
   })
 
+  it('builds a toggle switch checkbox carrying the field id and checked state', () => {
+    const element = createSubfieldInput(document, { id: 'isNewTab', type: 'wpc-builder-toggle' }, true)
+    const input = element.querySelector('input[data-field="isNewTab"]')
+
+    expect(element.classList.contains('wpc-builder-toggle')).toBe(true)
+    expect(input.type).toBe('checkbox')
+    expect(input.checked).toBe(true)
+    expect(element.querySelector('.wpc-builder-toggle__slider')).not.toBeNull()
+  })
+
+  it.each(['0', 'false', '', false, null])('renders a legacy falsy toggle value %j as unchecked', (value) => {
+    const element = createSubfieldInput(document, { id: 'isNewTab', type: 'wpc-builder-toggle' }, value)
+
+    expect(element.querySelector('input[data-field="isNewTab"]').checked).toBe(false)
+  })
+
   it('builds a single select with the matching option selected', () => {
     const fieldDef = { id: 'colour', type: 'select', choices: { red: 'Red', blue: 'Blue' } }
     const element = createSubfieldInput(document, fieldDef, 'blue')
@@ -967,6 +983,20 @@ describe('createRepeaterUi', () => {
     checkbox.dispatchEvent(new Event('change', { bubbles: true }))
 
     expect(decode(hiddenInput.value)).toEqual([{ agree: true }])
+  })
+
+  it('round-trips a toggle subfield as a boolean', () => {
+    const { list, hiddenInput } = buildRepeaterFixture({
+      fields: { isNewTab: { id: 'isNewTab', type: 'wpc-builder-toggle' } },
+      value: [{ isNewTab: false }],
+    })
+
+    const toggle = list.querySelector('input[data-field="isNewTab"]')
+
+    toggle.checked = true
+    toggle.dispatchEvent(new Event('change', { bubbles: true }))
+
+    expect(decode(hiddenInput.value)).toEqual([{ isNewTab: true }])
   })
 
   it('round-trips a multi-select subfield', () => {

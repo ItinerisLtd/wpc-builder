@@ -67,6 +67,10 @@ const CHECKBOX_TEMPLATE = compileTemplate(
   '<input type="checkbox" data-field="{{ data.fieldId }}"<# if (data.checked) { #> checked<# } #>>',
 )
 
+const TOGGLE_TEMPLATE = compileTemplate(
+  '<label class="wpc-builder-toggle"><span class="wpc-builder-toggle__switch"><input type="checkbox" class="wpc-builder-toggle__input" data-field="{{ data.fieldId }}"<# if (data.label) { #> aria-label="{{ data.label }}"<# } #><# if (data.checked) { #> checked<# } #>><span class="wpc-builder-toggle__slider"></span></span></label>',
+)
+
 const SELECT_TEMPLATE = compileTemplate('<select data-field="{{ data.fieldId }}"<# if (data.multiple) { #> multiple<# } #>><# _.each(data.options, function (option) { #><option value="{{ option.value }}"<# if (option.selected) { #> selected<# } #>>{{ option.label }}</option><# }); #></select>')
 
 // The leading \n is deliberate: the HTML parser discards exactly one
@@ -81,6 +85,12 @@ const GENERIC_INPUT_TEMPLATE = compileTemplate(
 
 function checkboxInput (doc, fieldDef, value) {
   return renderElement(doc, CHECKBOX_TEMPLATE({ fieldId: fieldDef.id, checked: Boolean(value) }))
+}
+
+function toggleInput (doc, fieldDef, value) {
+  const isChecked = value !== 'false' && value !== '0' && Boolean(value)
+
+  return renderElement(doc, TOGGLE_TEMPLATE({ fieldId: fieldDef.id, label: fieldDef.label || '', checked: isChecked }))
 }
 
 function selectInput (doc, fieldDef, value) {
@@ -132,6 +142,7 @@ function createRowElement (doc, row, index, rowLabel) {
 
 function createFieldWrapper (doc, fieldDef, inputElement) {
   const isNonScalarEditor = NON_SCALAR_SUBFIELD_TYPES.includes(fieldDef.type)
+    || fieldDef.type === 'wpc-builder-toggle'
     || inputElement.dataset?.linkGroup === '1'
   const inner = FIELD_INNER_TEMPLATE({ label: fieldDef.label || '', description: fieldDef.description || '' })
   const template = isNonScalarEditor ? FIELD_DIV_WRAPPER_TEMPLATE : FIELD_LABEL_WRAPPER_TEMPLATE
@@ -369,6 +380,10 @@ function syncColorGroup (group, target) {
 export function createSubfieldInput (doc, fieldDef, value) {
   if (fieldDef.type === 'checkbox') {
     return checkboxInput(doc, fieldDef, value)
+  }
+
+  if (fieldDef.type === 'wpc-builder-toggle') {
+    return toggleInput(doc, fieldDef, value)
   }
 
   if (fieldDef.type === 'select') {

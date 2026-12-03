@@ -6,6 +6,7 @@ namespace Itineris\WpcBuilder\Fields;
 
 use Itineris\WpcBuilder\Controls\Link as LinkControl;
 use Itineris\WpcBuilder\Controls\Repeater as RepeaterControl;
+use Itineris\WpcBuilder\Controls\Toggle as ToggleControl;
 use Itineris\WpcBuilder\Enums\SaveAs;
 use Itineris\WpcBuilder\Enums\Transport;
 use Itineris\WpcBuilder\Registrars\ControlAssetRegistrar;
@@ -84,28 +85,43 @@ final class Repeater extends AbstractField
      * Controls\Link::assets() would otherwise never be enqueued for a
      * repeater-only Link sub-field. Each condition is checked
      * independently so a repeater with both gets both hooks.
+     *
+     * A Toggle sub-field likewise needs Controls\Toggle::assets()
+     * for the toggle stylesheet.
      */
     protected function afterRegister(): void
     {
         $hasImage = false;
         $hasLink = false;
+        $hasToggle = false;
 
         foreach ($this->fields as $field) {
             $hasImage = $hasImage || $field instanceof Image;
             $hasLink = $hasLink || 'wpc-builder-link' === $field->controlType();
+            $hasToggle = $hasToggle || 'wpc-builder-toggle' === $field->controlType();
         }
 
         if ($hasImage) {
             add_action('customize_controls_enqueue_scripts', 'wp_enqueue_media');
         }
 
+        $controlClasses = [];
+
         if ($hasLink) {
+            $controlClasses[] = LinkControl::class;
+        }
+
+        if ($hasToggle) {
+            $controlClasses[] = ToggleControl::class;
+        }
+
+        if ([] !== $controlClasses) {
             // Not a `static` closure: Brain\Monkey's static-closure
             // detection hack raises a PHP warning PHPUnit surfaces as a
             // test failure. See Fields\Editor::afterRegister()'s own
             // footer-scripts closure for the same reason.
-            add_action('customize_controls_enqueue_scripts', function (): void {
-                (new ControlAssetRegistrar([LinkControl::class]))->register();
+            add_action('customize_controls_enqueue_scripts', function () use ($controlClasses): void {
+                (new ControlAssetRegistrar($controlClasses))->register();
             });
         }
     }
@@ -323,7 +339,7 @@ final class Repeater extends AbstractField
                 ? esc_url_raw($value)
                 : Link::sanitizeValue($value),
             'email' => filter_var($value, FILTER_SANITIZE_EMAIL),
-            'checkbox' => (bool) $value,
+            'checkbox', 'wpc-builder-toggle' => 'false' !== $value && (bool) $value,
             'select' => $field instanceof Select && $field->isMultiple()
                 ? self::sanitizeMultiSelectValue($value)
                 : sanitize_text_field(self::toScalarString($value)),
