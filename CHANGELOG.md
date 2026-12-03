@@ -3,6 +3,13 @@
 All notable changes to this project are documented in this file.
 See [docs/releasing.md](docs/releasing.md).
 
+## [0.4.1](https://github.com/ItinerisLtd/wpc-builder/compare/0.4.0...0.4.1) (2026-12-03)
+
+
+### Bug Fixes
+
+* **repeater:** support toggle sub-fields ([#136](https://github.com/ItinerisLtd/wpc-builder/issues/136)) ([8393d0c](https://github.com/ItinerisLtd/wpc-builder/commit/8393d0c68f934960950e79746f9f98191c704f2c))
+
 ## [0.4.0](https://github.com/ItinerisLtd/wpc-builder/compare/v0.3.2...0.4.0) (2026-11-19)
 
 
