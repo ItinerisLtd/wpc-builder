@@ -1,6 +1,18 @@
 'use strict';
 
-function attachVisualModeListener( editorId, push ) {
+// Content the editor showed before any edit maps back to the stored value, so TinyMCE's <p>/CRLF normalisation never rewrites it.
+export function valueToSync( content, baselines, original ) {
+	return baselines.has( content ) ? original : content;
+}
+
+// Core's pane reflow (e.g. on the first change) re-focuses the focused iframe, which blurs the editor body and swallows later keystrokes.
+export function refocusAfterReflow( editor ) {
+	if ( ! editor.isHidden() && editor.iframeElement && editor.iframeElement === document.activeElement ) {
+		editor.focus();
+	}
+}
+
+function attachVisualModeListener( editorId, push, onReady, onHide ) {
 	if ( typeof window.tinymce?.on !== 'function' ) {
 		return;
 	}
@@ -11,10 +23,14 @@ function attachVisualModeListener( editorId, push ) {
 		}
 
 		event.editor.on( 'change keyup input SetContent ExecCommand', push );
+		// Deferred so plugins' own init handlers have finished touching the content.
+		event.editor.on( 'init', () => window.setTimeout( () => onReady( event.editor ) ) );
+		event.editor.on( 'hide', onHide );
+		window.wp?.customize?.bind?.( 'pane-contents-reflowed', () => refocusAfterReflow( event.editor ) );
 	} );
 }
 
-function bindEditor( control ) {
+export function bindEditor( control ) {
 	const container = control.container?.[ 0 ];
 
 	if ( ! container ) {
@@ -27,30 +43,50 @@ function bindEditor( control ) {
 		return;
 	}
 
-	const hiddenInputId = target.dataset.wpcBuilderEditorTarget;
-	const hidden = document.getElementById( hiddenInputId );
 	const textarea = target.querySelector( 'textarea' );
+	const setting = control.setting;
 
-	if ( ! hidden || ! textarea ) {
+	if ( ! textarea || ! setting ) {
 		return;
 	}
 
 	const editorId = textarea.id;
+	// From the settings JSON, so it keeps the stored bytes; DOM values are CRLF-normalised.
+	const original = setting.get();
+	const baselines = new Set( [ textarea.value ] );
+	let visualReady = false;
 
 	const push = () => {
 		let content = textarea.value;
 		const editor = window.tinymce?.get?.( editorId );
 
 		if ( editor && ! editor.isHidden() ) {
+			if ( ! visualReady ) {
+				return;
+			}
+
 			content = editor.getContent();
 		}
 
-		if ( hidden.value === content ) {
+		const value = valueToSync( content, baselines, original );
+
+		if ( setting.get() === value ) {
 			return;
 		}
 
-		hidden.value = content;
-		hidden.dispatchEvent( new Event( 'change', { bubbles: true } ) );
+		setting.set( value );
+	};
+
+	const onReady = ( editor ) => {
+		baselines.add( editor.getContent() );
+		visualReady = true;
+	};
+
+	// The Code tab shows TinyMCE's saved serialisation, which can differ from getContent(), so it needs its own baseline.
+	const onHide = () => {
+		if ( setting.get() === original ) {
+			baselines.add( textarea.value );
+		}
 	};
 
 	textarea.addEventListener( 'input', push );
@@ -60,7 +96,7 @@ function bindEditor( control ) {
 		return;
 	}
 
-	attachVisualModeListener( editorId, push );
+	attachVisualModeListener( editorId, push, onReady, onHide );
 
 	try {
 		window.wp.editor.initialize( editorId, {

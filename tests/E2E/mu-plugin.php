@@ -24,6 +24,7 @@ use function add_action;
 use function esc_html;
 use function get_theme_mod;
 use function sprintf;
+use function wp_kses_post;
 
 require_once dirname(__DIR__, 2) . '/vendor/autoload.php';
 
@@ -38,6 +39,15 @@ function render_live_message(): string
     return sprintf(
         '<div data-wpc-builder-e2e="live_message">%s</div>',
         esc_html((string) get_theme_mod('live_message', '')),
+    );
+}
+
+/** Selective-refresh render callback for the 'live_editor' field. */
+function render_live_editor(): string
+{
+    return sprintf(
+        '<div data-wpc-builder-e2e="live_editor">%s</div>',
+        wp_kses_post((string) get_theme_mod('live_editor', '')),
     );
 }
 
@@ -57,4 +67,6 @@ add_action('customize_register', static function (): void {
 add_action('wp_footer', static function (): void {
     // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
     echo render_live_message();
+    // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+    echo render_live_editor();
 });
