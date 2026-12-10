@@ -3,6 +3,13 @@
 All notable changes to this project are documented in this file.
 See [docs/releasing.md](docs/releasing.md).
 
+## [0.4.2](https://github.com/ItinerisLtd/wpc-builder/compare/0.4.1...0.4.2) (2026-12-10)
+
+
+### Bug Fixes
+
+* **editor:** keep untouched Editor values on publish ([#141](https://github.com/ItinerisLtd/wpc-builder/issues/141)) ([4a72a55](https://github.com/ItinerisLtd/wpc-builder/commit/4a72a553b70663f6e9273342ea14fc89e351b7b1))
+
 ## [0.4.1](https://github.com/ItinerisLtd/wpc-builder/compare/0.4.0...0.4.1) (2026-12-03)
 
 
