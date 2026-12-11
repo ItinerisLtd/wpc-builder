@@ -15,7 +15,7 @@ use function esc_html__;
 use function esc_url;
 use function is_array;
 use function is_numeric;
-use function wp_get_attachment_url;
+use function Itineris\WpcBuilder\Support\attachment_url;
 
 /**
  * Replaces core's `WP_Customize_Image_Control`, which writes the URL
@@ -117,7 +117,7 @@ final class Image extends AbstractControl implements HasAssets
      * A displayable URL for the currently-stored value, whatever shape it
      * is in: an array resolves via its `.url` key, else the raw value is
      * used as the URL, plus a numeric value is resolved through
-     * `wp_get_attachment_url()`, since here the id is resolved once,
+     * `Support\attachment_url()`, since here the id is resolved once,
      * server-side, rather than via the client's own `data.value`
      * plumbing. Returns '' when nothing can be resolved, which is what
      * makes the placeholder render.
@@ -137,9 +137,7 @@ final class Image extends AbstractControl implements HasAssets
         }
 
         if (is_numeric($string)) {
-            $resolved = wp_get_attachment_url((int) $string);
-
-            return false === $resolved ? '' : $resolved;
+            return attachment_url((int) $string);
         }
 
         return $string;
