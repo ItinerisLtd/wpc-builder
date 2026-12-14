@@ -22,8 +22,27 @@ use function strtolower;
 use function trim;
 use function ucfirst;
 use function wp_allowed_protocols;
+use function wp_get_attachment_image_src;
+use function wp_get_attachment_url;
 use const ENT_HTML5;
 use const ENT_QUOTES;
+
+/**
+ * Falls back to the full-size image source, which multisite media plugins
+ * (network-media-library) filter to serve attachments from another site.
+ */
+function attachment_url(int $attachmentId): string
+{
+    $url = wp_get_attachment_url($attachmentId);
+
+    if (false !== $url && '' !== $url) {
+        return $url;
+    }
+
+    $image = wp_get_attachment_image_src($attachmentId, 'full');
+
+    return false === $image ? '' : $image[0];
+}
 
 function label_from_id(string $id): string
 {

@@ -16,7 +16,6 @@ use function is_numeric;
 use function is_scalar;
 use function is_string;
 use function sanitize_text_field;
-use function wp_get_attachment_url;
 
 final class AttachmentValue
 {
@@ -62,7 +61,7 @@ final class AttachmentValue
 
         return [
             'id' => $attachmentId,
-            'url' => esc_url_raw((string) wp_get_attachment_url($attachmentId)),
+            'url' => esc_url_raw(attachment_url($attachmentId)),
             'filename' => basename((string) get_attached_file($attachmentId)),
         ];
     }
@@ -91,7 +90,7 @@ final class AttachmentValue
         }
 
         if (is_numeric($value)) {
-            return esc_url_raw((string) wp_get_attachment_url(self::toAbsint($value)));
+            return esc_url_raw(attachment_url(self::toAbsint($value)));
         }
 
         return esc_url_raw(self::toScalarString($value));

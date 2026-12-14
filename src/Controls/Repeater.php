@@ -8,7 +8,6 @@ use Itineris\WpcBuilder\Controls\Concerns\RendersDescription;
 use Itineris\WpcBuilder\Controls\Concerns\RendersLabel;
 use Itineris\WpcBuilder\Controls\Contracts\HasAssets;
 use Itineris\WpcBuilder\Support\Asset;
-
 use function __;
 use function array_filter;
 use function array_key_exists;
@@ -18,7 +17,7 @@ use function get_attached_file;
 use function in_array;
 use function is_array;
 use function is_numeric;
-use function wp_get_attachment_url;
+use function Itineris\WpcBuilder\Support\attachment_url;
 
 /**
  * @phpstan-import-type EnqueuedAsset from HasAssets
@@ -93,7 +92,7 @@ final class Repeater extends AbstractControl implements HasAssets
      * image picker has no thumbnail to show for an already-saved value.
      *
      * Only attempts rehydration when the stored value is numeric, and
-     * only substitutes when `wp_get_attachment_url()` returns something
+     * only substitutes when `Support\attachment_url()` returns something
      * truthy, narrower than `Support\AttachmentValue::sanitize()`, which
      * has no such guard and would silently wipe a still-recorded
      * attachment id whose url comes back empty
@@ -145,7 +144,7 @@ final class Repeater extends AbstractControl implements HasAssets
                 }
 
                 $attachmentId = (int) $row[$id];
-                $url = wp_get_attachment_url($attachmentId);
+                $url = attachment_url($attachmentId);
 
                 if ($url) {
                     $row[$id] = [
