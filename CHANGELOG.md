@@ -3,6 +3,13 @@
 All notable changes to this project are documented in this file.
 See [docs/releasing.md](docs/releasing.md).
 
+## [0.4.3](https://github.com/ItinerisLtd/wpc-builder/compare/0.4.2...0.4.3) (2026-12-14)
+
+
+### Bug Fixes
+
+* **image:** preview attachments served from another network site ([#147](https://github.com/ItinerisLtd/wpc-builder/issues/147)) ([bd5f403](https://github.com/ItinerisLtd/wpc-builder/commit/bd5f403bb581b882948e958619d24dc50b5f24ec))
+
 ## [0.4.2](https://github.com/ItinerisLtd/wpc-builder/compare/0.4.1...0.4.2) (2026-12-10)
 
 
