@@ -126,7 +126,34 @@ final class Customizer
      */
     private function enqueueControlAssets(): void
     {
+        $this->enqueueControlsStylesheet();
+
         new ControlAssetRegistrar($this->registeredControlClasses())->register();
+    }
+
+    /**
+     * The package-wide stylesheet is core to every control and to the
+     * JS-decorated fields that have no control class of their own
+     * (Fields\Url, and url sub-fields inside a repeater), so it loads
+     * unconditionally. Same handle as HasControlsStylesheet, so
+     * WordPress enqueues it once.
+     */
+    private function enqueueControlsStylesheet(): void
+    {
+        $src = Asset::url('css/controls.css');
+
+        if ('' === $src) {
+            return;
+        }
+
+        $version = Asset::version('css/controls.css');
+
+        wp_enqueue_style(
+            'wpc-builder',
+            $src,
+            [],
+            null === $version ? null : (string) $version,
+        );
     }
 
     /**

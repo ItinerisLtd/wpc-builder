@@ -112,6 +112,9 @@ it('does not build section fields until the Customizer enqueues its controls', f
     CountingSectionFixture::$fieldsCalls = 0;
     $capturedCallbacks = [];
 
+    Functions\when('content_url')->justReturn('https://example.test/app');
+    Functions\when('wp_enqueue_style')->justReturn(null);
+
     Actions\expectAdded('customize_controls_enqueue_scripts')->times(4)->whenHappen(
         function (callable $callback) use (&$capturedCallbacks): void {
             $capturedCallbacks[] = $callback;
@@ -131,6 +134,7 @@ it('does not build section fields until the Customizer enqueues its controls', f
 
 it('enqueues and localises the dependency script for a field with visible-when conditions', function (): void {
     Functions\when('content_url')->justReturn('https://example.test/app');
+    Functions\when('wp_enqueue_style')->justReturn(null);
     Functions\when('wp_allowed_protocols')->justReturn(['http', 'https', 'tel']);
     Functions\when('wp_json_encode')->alias('json_encode');
 
@@ -359,8 +363,45 @@ it(
     },
 );
 
+it('enqueues the controls stylesheet even when no control class loads it', function (): void {
+    Functions\when('content_url')->justReturn('https://example.test/app');
+    Functions\when('wp_allowed_protocols')->justReturn(['http', 'https', 'tel']);
+    Functions\when('wp_json_encode')->alias('json_encode');
+    Functions\when('wp_enqueue_script')->justReturn(null);
+    Functions\when('wp_add_inline_script')->justReturn(true);
+
+    $capturedCallbacks = [];
+    $enqueuedStyles = [];
+
+    Actions\expectAdded('customize_controls_enqueue_scripts')->times(4)->whenHappen(
+        function (callable $callback) use (&$capturedCallbacks): void {
+            $capturedCallbacks[] = $callback;
+        },
+    );
+
+    Customizer::make()
+        ->addSections([FooterSectionFixture::class])
+        ->register();
+
+    Functions\when('wp_enqueue_style')->alias(
+        function (string $handle, string $src) use (&$enqueuedStyles): void {
+            $enqueuedStyles[$handle] = $src;
+        },
+    );
+
+    foreach ($capturedCallbacks as $callback) {
+        if ($callback instanceof Closure) {
+            $callback();
+        }
+    }
+
+    expect($enqueuedStyles)->toHaveKey('wpc-builder')
+        ->and($enqueuedStyles['wpc-builder'])->toEndWith('/css/controls.css');
+});
+
 it('does not enqueue the dependency script when no field declares visible-when conditions', function (): void {
     Functions\when('content_url')->justReturn('https://example.test/app');
+    Functions\when('wp_enqueue_style')->justReturn(null);
     Functions\when('wp_allowed_protocols')->justReturn(['http', 'https', 'tel']);
     Functions\when('wp_json_encode')->alias('json_encode');
 
