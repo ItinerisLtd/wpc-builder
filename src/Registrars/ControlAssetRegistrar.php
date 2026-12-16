@@ -29,9 +29,18 @@ final class ControlAssetRegistrar
                 continue;
             }
 
-            foreach ($controlClass::assets() as $asset) {
-                $this->enqueue($asset);
-            }
+            $this->registerAssets($controlClass::assets());
+        }
+    }
+
+    /**
+     * @param array<int, array<string, mixed>> $assets
+     * @phpstan-param array<int, EnqueuedAsset> $assets
+     */
+    public function registerAssets(array $assets): void
+    {
+        foreach ($assets as $asset) {
+            $this->enqueue($asset);
         }
     }
 

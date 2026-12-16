@@ -10,6 +10,7 @@ use Itineris\WpcBuilder\Registrars\PanelRegistrar;
 use Itineris\WpcBuilder\Registrars\SectionRegistrar;
 use Itineris\WpcBuilder\Sections\AbstractSection;
 use Itineris\WpcBuilder\Support\Asset;
+use Itineris\WpcBuilder\Support\ControlsStylesheet;
 use WP_Customize_Control;
 use WP_Customize_Manager;
 
@@ -140,20 +141,7 @@ final class Customizer
      */
     private function enqueueControlsStylesheet(): void
     {
-        $src = Asset::url('css/controls.css');
-
-        if ('' === $src) {
-            return;
-        }
-
-        $version = Asset::version('css/controls.css');
-
-        wp_enqueue_style(
-            'wpc-builder',
-            $src,
-            [],
-            null === $version ? null : (string) $version,
-        );
+        new ControlAssetRegistrar([])->registerAssets(ControlsStylesheet::assets());
     }
 
     /**
