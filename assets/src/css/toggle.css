@@ -58,3 +58,9 @@
     outline-offset: 2px;
   }
 }
+
+/* @define customize-control-wpc-builder-toggle */
+
+.customize-control-wpc-builder-toggle .customize-control-title {
+  display: block;
+}
