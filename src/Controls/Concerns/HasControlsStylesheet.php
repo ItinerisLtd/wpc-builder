@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Itineris\WpcBuilder\Controls\Concerns;
 
 use Itineris\WpcBuilder\Controls\Contracts\HasAssets;
-use Itineris\WpcBuilder\Support\Asset;
+use Itineris\WpcBuilder\Support\ControlsStylesheet;
 
 /**
  * Shared by every control whose only stylesheet is the package-wide
@@ -22,19 +22,6 @@ trait HasControlsStylesheet
      */
     private static function controlsStylesheetAssets(): array
     {
-        $src = Asset::url('css/controls.css');
-
-        if ('' === $src) {
-            return [];
-        }
-
-        return [
-            [
-                'type' => 'style',
-                'handle' => 'wpc-builder',
-                'src' => $src,
-                'version' => Asset::version('css/controls.css'),
-            ],
-        ];
+        return ControlsStylesheet::assets();
     }
 }

@@ -10,6 +10,7 @@ use Itineris\WpcBuilder\Registrars\PanelRegistrar;
 use Itineris\WpcBuilder\Registrars\SectionRegistrar;
 use Itineris\WpcBuilder\Sections\AbstractSection;
 use Itineris\WpcBuilder\Support\Asset;
+use Itineris\WpcBuilder\Support\ControlsStylesheet;
 use WP_Customize_Control;
 use WP_Customize_Manager;
 
@@ -126,7 +127,21 @@ final class Customizer
      */
     private function enqueueControlAssets(): void
     {
+        $this->enqueueControlsStylesheet();
+
         new ControlAssetRegistrar($this->registeredControlClasses())->register();
+    }
+
+    /**
+     * The package-wide stylesheet is core to every control and to the
+     * JS-decorated fields that have no control class of their own
+     * (Fields\Url, and url sub-fields inside a repeater), so it loads
+     * unconditionally. Same handle as HasControlsStylesheet, so
+     * WordPress enqueues it once.
+     */
+    private function enqueueControlsStylesheet(): void
+    {
+        new ControlAssetRegistrar([])->registerAssets(ControlsStylesheet::assets());
     }
 
     /**
