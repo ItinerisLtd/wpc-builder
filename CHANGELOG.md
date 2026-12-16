@@ -3,6 +3,14 @@
 All notable changes to this project are documented in this file.
 See [docs/releasing.md](docs/releasing.md).
 
+## [0.4.4](https://github.com/ItinerisLtd/wpc-builder/compare/0.4.3...0.4.4) (2026-12-16)
+
+
+### Bug Fixes
+
+* **customizer:** enqueue controls stylesheet unconditionally ([#154](https://github.com/ItinerisLtd/wpc-builder/issues/154)) ([aaf69fa](https://github.com/ItinerisLtd/wpc-builder/commit/aaf69fa18ac0fcb8a784815dcd6e6c15e958f94b))
+* **toggle:** display control title as block ([#155](https://github.com/ItinerisLtd/wpc-builder/issues/155)) ([d478ddd](https://github.com/ItinerisLtd/wpc-builder/commit/d478dddb149a03610e3a22a5e3223c3a4fee198f))
+
 ## [0.4.3](https://github.com/ItinerisLtd/wpc-builder/compare/0.4.2...0.4.3) (2026-12-14)
 
 
