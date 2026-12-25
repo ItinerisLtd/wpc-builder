@@ -26,7 +26,7 @@
     "@wordpress/env": "^12.4.1",
     "autoprefixer": "^10.7.1",
     "eslint": "^10.17.0",
-    "globals": "^17.15.0",
+    "globals": "^17.15.1",
     "jsdom": "^31.3.0",
     "postcss-nesting": "^14.0.3",
     "stylelint": "^17.16.0",
